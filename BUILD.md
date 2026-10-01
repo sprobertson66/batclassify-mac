@@ -25,16 +25,24 @@ This document describes how to build BatClassify from source on macOS.
 # Install dependencies via Homebrew
 brew install qt libsndfile libsamplerate fftw
 
-# Clone repository (if not already done)
-git clone https://github.com/FloMee/BatClassify_RPi.git BatClassify_Mac
-cd BatClassify_Mac
+# Clone this repository - not upstream BatClassify_RPi, which has no
+# command-line interface and reads its models from /home/pi
+git clone https://github.com/sprobertson66/batclassify-mac.git
+cd batclassify-mac
 
 # Configure and build
-qmake BatClassify.pro
-make -j4
+./build.sh
+```
 
-# Test
-./BatClassify.app/Contents/MacOS/BatClassify --version
+**Build with `./build.sh`, not `qmake` and `make` directly.** qmake's Makefile
+links against the AGL framework, which current macOS SDKs no longer ship, and
+the link fails with `framework 'AGL' not found`. Qt adds AGL too late for
+`BatClassify.pro` to remove it, so `build.sh` strips it from the generated
+Makefile between the two steps. The `qmake` commands further down this
+document for debug, Intel and universal builds need the same step:
+
+```bash
+sed -i '' 's/ -framework AGL//g' Makefile
 ```
 
 ## Detailed Build Instructions
@@ -77,40 +85,19 @@ fftw 3.3.11
 
 ### Step 4: Get Source Code
 
-**Option A: Clone the repository**
 ```bash
-git clone https://github.com/FloMee/BatClassify_RPi.git BatClassify_Mac
-cd BatClassify_Mac
+git clone https://github.com/sprobertson66/batclassify-mac.git
+cd batclassify-mac
 ```
 
-**Option B: Download ZIP**
-1. Download from GitHub
-2. Extract to desired location
-3. `cd` into directory
-
-### Step 5: Configure Build
+### Step 5: Build
 
 ```bash
-qmake BatClassify.pro
+./build.sh
 ```
 
-**Expected output:**
-```
-Info: creating stash file /path/to/BatClassify_Mac/.qmake.stash
-Project WARNING: Qt has only been tested with version 15 of the platform SDK...
-```
-
-**Note:** SDK version warnings can be safely ignored.
-
-### Step 6: Compile
-
-```bash
-# Parallel build (4 cores)
-make -j4
-
-# Or single-threaded
-make
-```
+This runs `qmake`, removes AGL from the Makefile, runs `make` on every core,
+and finishes by printing the version.
 
 **Build time:** ~30-60 seconds on Apple Silicon
 
@@ -123,7 +110,7 @@ ld: warning: building for macOS-14.0, but linking with dylib...
 
 **Note:** Linker warnings about macOS version are normal and can be ignored.
 
-### Step 7: Verify Build
+### Step 6: Verify Build
 
 ```bash
 # Check executable exists

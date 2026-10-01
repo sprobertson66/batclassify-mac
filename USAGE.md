@@ -29,7 +29,7 @@ The executable is located at:
 For convenience, you can create an alias or symlink:
 ```bash
 # Create alias (add to ~/.zshrc or ~/.bash_profile)
-alias batclassify="/Users/steven/STM32CubeIDE/workspace/BatClassify_Mac/BatClassify.app/Contents/MacOS/BatClassify"
+alias batclassify="$HOME/workspace/batclassify-mac/batclassify.sh"
 
 # Or create symlink
 sudo ln -s "$(pwd)/BatClassify.app/Contents/MacOS/BatClassify" /usr/local/bin/batclassify

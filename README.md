@@ -39,30 +39,19 @@ BatClassify automates the extraction and classification of echolocation calls fo
 - **Apple Silicon (M1/M2/M3)** or Intel Mac
 - **Homebrew** (for dependencies)
 
-### Option 1: Use Pre-built Binary
+This repository holds source only - no built binary - so build it once on each
+Mac:
 
-1. Clone or download this repository:
-   ```bash
-   cd /Users/steven/STM32CubeIDE/workspace/BatClassify_Mac/
-   ```
+```bash
+git clone https://github.com/sprobertson66/batclassify-mac.git
+cd batclassify-mac
+./build.sh
+./batclassify.sh --help
+```
 
-2. The executable is ready to use:
-   ```bash
-   ./BatClassify.app/Contents/MacOS/BatClassify --help
-   ```
-
-3. (Optional) Create a convenient alias:
-   ```bash
-   # Add to ~/.zshrc or ~/.bash_profile
-   alias batclassify="/Users/steven/STM32CubeIDE/workspace/BatClassify_Mac/BatClassify.app/Contents/MacOS/BatClassify"
-
-   # Or use the wrapper script
-   ./batclassify.sh --help
-   ```
-
-### Option 2: Build from Source
-
-See [BUILD.md](BUILD.md) for detailed compilation instructions.
+`build.sh` needs the Xcode Command Line Tools and the Homebrew packages above;
+see [BUILD.md](BUILD.md) for detail, and for why it is used instead of
+`qmake` and `make` directly.
 
 ## ⚡ Quick Start
 
@@ -329,9 +318,8 @@ See [BUILD.md](BUILD.md) for complete instructions.
 # Install dependencies
 brew install qt libsndfile libsamplerate fftw
 
-# Build
-qmake BatClassify.pro
-make -j4
+# Build (qmake, then AGL stripped from the Makefile, then make)
+./build.sh
 
 # Run
 ./BatClassify.app/Contents/MacOS/BatClassify --help
