@@ -1,21 +1,37 @@
-/*.user
-/*.user.*
-.qmake.stash
-audiodecoder.o
-blob-finder.o
-blob.o
-classifieruk.o
-decision_forest.o
-decision_tree.o
-fft.o
-image.o
-main.o
-mainwindow.o
+# Build artifacts
+*.o
+*.d
+moc_*
+ui_*
+qrc_*
+*.app
 Makefile
-moc_mainwindow.cpp
-moc_mainwindow.o
-moc_predefs.h
-running_stat.o
-STFT.o
-ui_mainwindow.h
-utilities.o
+.qmake.stash
+*.pro.user
+*.autosave
+
+# IDE files
+.vscode/
+.idea/
+*.xcodeproj/
+xcuserdata/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Directories
+Debug/
+Release/
+build/
+
+# Output
+Results.csv
+*.png
+
+# Keep models
+!models/

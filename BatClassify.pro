@@ -12,6 +12,10 @@ TARGET = BatClassify
 TEMPLATE = app
 
 QMAKE_CXXFLAGS += -std=c++11
+QMAKE_CXXFLAGS += -Wno-error=implicit-function-declaration
+
+# Remove deprecated AGL framework
+macx: LIBS -= -framework AGL
 
 SOURCES += main.cpp\
         mainwindow.cpp \
@@ -46,24 +50,25 @@ FORMS    += mainwindow.ui
 ##########################   libsndfile
 win32:CONFIG(release, debug|release): LIBS += -L$$PWD/libs/libsndfile/ -llibsndfile-1
 else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/libs/libsndfile/ -llibsndfile-1
+else:macx: LIBS += -L/opt/homebrew/opt/libsndfile/lib/ -lsndfile
 else:unix: {
     contains(QMAKE_HOST.arch, aarch64):{
         LIBS += /usr/lib/arm-linux-gnueabihf/libsndfile.so
     }else:{
         LIBS += /usr/lib/libsndfile.so
     }
-} 
-else:macx: LIBS += -L/usr/local/Cellar/libsndfile/1.0.26/lib/ -lsndfile.1
+}
 
 win32:INCLUDEPATH += $$PWD/libs/libsndfile
-macx:INCLUDEPATH += /usr/local/Cellar/libsndfile/1.0.26/include
+macx:INCLUDEPATH += /opt/homebrew/opt/libsndfile/include
 
 win32:DEPENDPATH += $$PWD/libs/libsndfile
-macx:DEPENDPATH += /usr/local/Cellar/libsndfile/1.0.26/include
+macx:DEPENDPATH += /opt/homebrew/opt/libsndfile/include
 
 ##########################   libsamplerate
 win32:CONFIG(release, debug|release): LIBS += -L$$PWD/libs/libsamplerate/ -llibsamplerate
 else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/libs/libsamplerate/ -llibsamplerate
+else:macx: LIBS += -L/opt/homebrew/opt/libsamplerate/lib/ -lsamplerate
 else:unix: {
     contains(QMAKE_HOST.arch, aarch64):{
         LIBS += /usr/lib/arm-linux-gnueabihf/libsamplerate.so
@@ -71,17 +76,17 @@ else:unix: {
         LIBS += /usr/lib/libsamplerate.so
     }
 }
-else:macx: LIBS += -L/usr/local/Cellar/libsamplerate/0.1.8/lib/ -lsamplerate
 
 win32:INCLUDEPATH += $$PWD/libs/libsamplerate
-macx:INCLUDEPATH += /usr/local/Cellar/libsamplerate/0.1.8/include
+macx:INCLUDEPATH += /opt/homebrew/opt/libsamplerate/include
 
 win32:DEPENDPATH += $$PWD/libs/libsamplerate
-macx:DEPENDPATH += /usr/local/Cellar/libsamplerate/0.1.8/include
+macx:DEPENDPATH += /opt/homebrew/opt/libsamplerate/include
 
 ##########################   FFTW
 win32:CONFIG(release, debug|release): LIBS += -L$$PWD/libs/fftw/ -llibfftw3f-3
 else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/libs/fftw/ -llibfftw3f-3
+else:macx: LIBS += -L/opt/homebrew/opt/fftw/lib -lfftw3f
 else:unix: {
     contains(QMAKE_HOST.arch, aarch64):{
         LIBS += /usr/lib/arm-linux-gnueabihf/libfftw3f.so
@@ -89,9 +94,8 @@ else:unix: {
         LIBS += /usr/lib/libfftw3f.so
     }
 }
-else:mac: LIBS += -L/usr/local/Cellar/fftw/3.3.4_1/lib -lfftw3f.3
 
 win32:INCLUDEPATH += $$PWD/libs/fftw
-macx:INCLUDEPATH += /usr/local/Cellar/fftw/3.3.4_1/include
+macx:INCLUDEPATH += /opt/homebrew/opt/fftw/include
 win32:DEPENDPATH += $$PWD/libs/fftw
-macx:DEPENDPATH += /usr/local/Cellar/fftw/3.3.4_1/include
+macx:DEPENDPATH += /opt/homebrew/opt/fftw/include

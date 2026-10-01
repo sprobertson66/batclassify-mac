@@ -20,17 +20,47 @@
 
 #include "classifieruk.h"
 #include <QFileInfo>
+#include <QCoreApplication>
+#include <QDir>
 #include <time.h>
 #include <queue>
 
 ClassifierUK::ClassifierUK()
 {
-    Bbar.Read("/home/pi/models/Bbar.forest");
-    Myotis.Read("/home/pi/models/Myotis.forest");
-    NSL.Read("/home/pi/models/NSL.forest");
-    Pipistrellus.Read("/home/pi/models/Pipistrellus.forest");
-    Paur.Read("/home/pi/models/Paur.forest");
-    Rhinolophus.Read("/home/pi/models/Rhinolophus.forest");
+    // Find models directory - try multiple locations
+    QString modelsPath;
+    QStringList searchPaths;
+
+    // 1. Relative to executable directory
+    searchPaths << QCoreApplication::applicationDirPath() + "/models";
+    // 2. Relative to current directory
+    searchPaths << QDir::currentPath() + "/models";
+    // 3. In user home directory
+    searchPaths << QDir::homePath() + "/models";
+    // 4. Original RPi path (for compatibility)
+    searchPaths << "/home/pi/models";
+
+    for (const QString& path : searchPaths) {
+        if (QDir(path).exists() && QFile::exists(path + "/Bbar.forest")) {
+            modelsPath = path;
+            break;
+        }
+    }
+
+    if (modelsPath.isEmpty()) {
+        qWarning("Could not find models directory! Searched:");
+        for (const QString& path : searchPaths) {
+            qWarning("  - %s", qPrintable(path));
+        }
+        modelsPath = "./models"; // fallback
+    }
+
+    Bbar.Read(modelsPath.toStdString() + "/Bbar.forest");
+    Myotis.Read(modelsPath.toStdString() + "/Myotis.forest");
+    NSL.Read(modelsPath.toStdString() + "/NSL.forest");
+    Pipistrellus.Read(modelsPath.toStdString() + "/Pipistrellus.forest");
+    Paur.Read(modelsPath.toStdString() + "/Paur.forest");
+    Rhinolophus.Read(modelsPath.toStdString() + "/Rhinolophus.forest");
 }
 
 RecordingResults ClassifierUK::AutoIdFile(QString file, bool spectrograms)
