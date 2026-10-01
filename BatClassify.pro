@@ -14,8 +14,11 @@ TEMPLATE = app
 QMAKE_CXXFLAGS += -std=c++11
 QMAKE_CXXFLAGS += -Wno-error=implicit-function-declaration
 
-# Remove deprecated AGL framework
-macx: LIBS -= -framework AGL
+# AGL is gone from current macOS SDKs, so linking against it fails. It cannot
+# be removed here: Qt's gui module adds it (QMAKE_LIBS_OPENGL, via
+# QT.gui.uses = opengl) after this file is read, so anything set here is
+# overwritten. build.sh removes it from the generated Makefile instead - build
+# with that, not qmake and make directly.
 
 SOURCES += main.cpp\
         mainwindow.cpp \
