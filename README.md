@@ -333,6 +333,7 @@ brew install qt libsndfile libsamplerate fftw
 
 **Solution:** Ensure `models/` directory exists in one of these locations:
 - `./models/` (same directory as executable)
+- `models/` beside `BatClassify.app` (the checkout's - found from any directory)
 - `./models/` (current working directory)
 - `~/models/` (home directory)
 

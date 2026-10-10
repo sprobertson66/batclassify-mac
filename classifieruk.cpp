@@ -33,6 +33,10 @@ ClassifierUK::ClassifierUK()
 
     // 1. Relative to executable directory
     searchPaths << QCoreApplication::applicationDirPath() + "/models";
+    // 1b. Beside BatClassify.app, as in a checkout - so batclassify.sh finds
+    // them from any directory, without changing directory and so breaking
+    // relative input paths and the default output directory
+    searchPaths << QCoreApplication::applicationDirPath() + "/../../../models";
     // 2. Relative to current directory
     searchPaths << QDir::currentPath() + "/models";
     // 3. In user home directory

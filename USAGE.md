@@ -39,6 +39,8 @@ sudo ln -s "$(pwd)/BatClassify.app/Contents/MacOS/BatClassify" /usr/local/bin/ba
 
 Classification models must be in one of these locations:
 - `./models/` (relative to executable)
+- `models/` beside `BatClassify.app` - the checkout's, so `batclassify.sh`
+  finds them from any directory
 - `./models/` (current working directory)
 - `~/models/` (user home directory)
 - `/home/pi/models/` (original RPi path)
@@ -231,6 +233,7 @@ Processing speed depends on:
 
 Ensure the `models/` directory containing the `.forest` files is in one of these locations:
 - Same directory as executable
+- Beside `BatClassify.app` (the checkout's `models/`)
 - Current working directory
 - Home directory (`~/models/`)
 

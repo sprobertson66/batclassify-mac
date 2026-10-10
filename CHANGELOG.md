@@ -5,6 +5,14 @@ All notable changes to the macOS port of BatClassify are documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- `batclassify.sh` run from outside the checkout found no models and printed
+  all-zero scores without failing. `models/` beside `BatClassify.app` is now
+  searched, after the executable's own directory, so it is found from
+  anywhere without changing directory.
+
 ## [1.0.0-mac] - 2026-08-04
 
 ### Added - macOS Native Port
