@@ -39,6 +39,9 @@ mkdir -p "$dist"
 cp "$exe" "$dist/"
 cp -r models "$dist/"
 cp gpl-3.0.txt "$dist/"
+# COMMIT: written into the kit this was copied from (no .git there), so
+# Robat can say which source its binary came from, as the GPL asks.
+[ -f COMMIT ] && cp COMMIT "$dist/"
 
 # Qt's own DLLs and plugins. The command line needs only QtCore, but the same
 # program has a window too, and windeployqt knows what that needs.
