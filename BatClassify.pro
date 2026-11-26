@@ -11,6 +11,13 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = BatClassify
 TEMPLATE = app
 
+# Windows: built in MSYS2 UCRT64 (build-windows.sh), where libsndfile,
+# libsamplerate and fftw are on the toolchain's own paths - hence the bare
+# -l flags below, and no include paths. A console program: Robat's pipeline
+# runs it for its JSON on stdout, which a GUI-subsystem program would not
+# show in a terminal.
+win32: CONFIG += console
+
 QMAKE_CXXFLAGS += -std=c++11
 QMAKE_CXXFLAGS += -Wno-error=implicit-function-declaration
 
@@ -51,8 +58,7 @@ HEADERS  += mainwindow.h \
 FORMS    += mainwindow.ui
 
 ##########################   libsndfile
-win32:CONFIG(release, debug|release): LIBS += -L$$PWD/libs/libsndfile/ -llibsndfile-1
-else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/libs/libsndfile/ -llibsndfile-1
+win32: LIBS += -lsndfile
 else:macx: LIBS += -L/opt/homebrew/opt/libsndfile/lib/ -lsndfile
 else:unix: {
     contains(QMAKE_HOST.arch, aarch64):{
@@ -62,15 +68,12 @@ else:unix: {
     }
 }
 
-win32:INCLUDEPATH += $$PWD/libs/libsndfile
 macx:INCLUDEPATH += /opt/homebrew/opt/libsndfile/include
 
-win32:DEPENDPATH += $$PWD/libs/libsndfile
 macx:DEPENDPATH += /opt/homebrew/opt/libsndfile/include
 
 ##########################   libsamplerate
-win32:CONFIG(release, debug|release): LIBS += -L$$PWD/libs/libsamplerate/ -llibsamplerate
-else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/libs/libsamplerate/ -llibsamplerate
+win32: LIBS += -lsamplerate
 else:macx: LIBS += -L/opt/homebrew/opt/libsamplerate/lib/ -lsamplerate
 else:unix: {
     contains(QMAKE_HOST.arch, aarch64):{
@@ -80,15 +83,12 @@ else:unix: {
     }
 }
 
-win32:INCLUDEPATH += $$PWD/libs/libsamplerate
 macx:INCLUDEPATH += /opt/homebrew/opt/libsamplerate/include
 
-win32:DEPENDPATH += $$PWD/libs/libsamplerate
 macx:DEPENDPATH += /opt/homebrew/opt/libsamplerate/include
 
 ##########################   FFTW
-win32:CONFIG(release, debug|release): LIBS += -L$$PWD/libs/fftw/ -llibfftw3f-3
-else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/libs/fftw/ -llibfftw3f-3
+win32: LIBS += -lfftw3f
 else:macx: LIBS += -L/opt/homebrew/opt/fftw/lib -lfftw3f
 else:unix: {
     contains(QMAKE_HOST.arch, aarch64):{
@@ -98,7 +98,5 @@ else:unix: {
     }
 }
 
-win32:INCLUDEPATH += $$PWD/libs/fftw
 macx:INCLUDEPATH += /opt/homebrew/opt/fftw/include
-win32:DEPENDPATH += $$PWD/libs/fftw
 macx:DEPENDPATH += /opt/homebrew/opt/fftw/include

@@ -35,3 +35,8 @@ Results.csv
 
 # Keep models
 !models/
+dist-windows/
+release/
+debug/
+Makefile.Release
+Makefile.Debug
