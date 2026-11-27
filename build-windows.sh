@@ -30,8 +30,14 @@ rm -rf release debug Makefile Makefile.Release Makefile.Debug .qmake.stash
 qmake6 BatClassify.pro CONFIG+=release CONFIG-=debug_and_release
 mingw32-make -j"$(nproc)"
 
-exe=$(ls release/BatClassify.exe BatClassify.exe 2>/dev/null | head -1)
+# Where qmake's Makefile leaves it. Not `ls a b | head`: ls fails for the one
+# that isn't there, and with pipefail that ended the script without a word.
+exe=
+for f in release/BatClassify.exe BatClassify.exe; do
+  [ -f "$f" ] && { exe=$f; break; }
+done
 [ -n "$exe" ] || { echo "No BatClassify.exe was built." >&2; exit 1; }
+echo "Built $exe"
 
 dist=dist-windows/BatClassify
 rm -rf dist-windows
@@ -70,13 +76,16 @@ du -sh "$dist"
 
 echo
 echo "== Run from the folder, with MSYS2 off the PATH"
-PATH="/c/Windows/System32:/c/Windows" "$dist/BatClassify.exe" --version
+PATH="/c/Windows/System32:/c/Windows" "$dist/BatClassify.exe" --version || {
+  echo "BatClassify.exe does not run without MSYS2 (exit $?): a DLL is missing from $dist." >&2
+  exit 1; }
 
 if [ $# -gt 0 ]; then
   mkdir -p dist-windows/check
   for wav in "$@"; do
     out="dist-windows/check/$(basename "$wav").json"
-    PATH="/c/Windows/System32:/c/Windows" "$dist/BatClassify.exe" -f json "$wav" > "$out"
+    PATH="/c/Windows/System32:/c/Windows" "$dist/BatClassify.exe" -f json "$wav" > "$out" || {
+      echo "BatClassify failed on $wav (exit $?)." >&2; exit 1; }
     echo "classified $wav -> $out"
   done
 fi
