@@ -5,7 +5,16 @@ All notable changes to the macOS port of BatClassify are documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0-mac] - 2026-11-27
+
+### Added
+- `--stdin`: read WAV paths from standard input, one per line, and answer
+  each with a JSON line (the same object `-f json` prints for one file, or
+  `{"filepath", "error"}`), flushed at once. For a program classifying many
+  files: the models load once instead of once per run, which was two thirds
+  of each file's time on a Mac (0.27 s a file against 0.09 s). A whole line is
+  a path, so paths with spaces work, unlike `-i`; lines are UTF-8 on every
+  system. Robat's pipeline uses it from BatClassify 1.1.
 
 ### Fixed
 - `batclassify.sh` run from outside the checkout found no models and printed

@@ -166,6 +166,7 @@ This will:
 | `--help` | `-h` | Display help message |
 | `--version` | `-v` | Display version information |
 | `--interactive` | `-i` | Interactive mode (enter files one by one) |
+| `--stdin` | | For programs: one WAV path per line (UTF-8, spaces allowed) on standard input, one JSON line per file back, flushed. The models load once. |
 | `--gui` | | Launch GUI mode |
 | `--output <dir>` | `-o` | Output directory (default: current directory) |
 | `--spectrograms` | `-s` | Save spectrogram images of calls |

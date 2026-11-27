@@ -35,11 +35,12 @@
 #include <QTextStream>
 #include <iostream>
 
-const QString VERSION = "1.0.0-mac";
+const QString VERSION = "1.1.0-mac";
 
 // Forward declarations
 void showHelp();
 void runInteractive(ClassifierUK& classifier);
+void runStdin(ClassifierUK& classifier, bool saveSpectrograms);
 void processSingleFile(ClassifierUK& classifier, const QString& filepath, bool saveSpectrograms, QTextStream* csvOutput = nullptr);
 void processDirectory(ClassifierUK& classifier, const QString& dirPath, bool recursive, bool saveSpectrograms, const QString& outputFormat, const QString& outputDir);
 void writeCsvHeader(QTextStream& out);
@@ -83,6 +84,12 @@ int main(int argc, char *argv[]) {
         "Interactive mode (enter filenames one by one)");
     parser.addOption(interactiveOption);
 
+    QCommandLineOption stdinOption("stdin",
+        "Read WAV paths from standard input, one per line (UTF-8), and write\n"
+        "one JSON line per file, as -f json does for a single file. For\n"
+        "programs: the models load once, and each answer is flushed at once.");
+    parser.addOption(stdinOption);
+
     QCommandLineOption guiOption("gui", "Launch GUI mode");
     parser.addOption(guiOption);
 
@@ -125,6 +132,12 @@ int main(int argc, char *argv[]) {
 
     // Create classifier
     ClassifierUK classifier;
+
+    // One process for many files, driven by another program
+    if (parser.isSet(stdinOption)) {
+        runStdin(classifier, saveSpectrograms);
+        return 0;
+    }
 
     // Interactive mode
     if (interactive || args.isEmpty()) {
@@ -210,6 +223,31 @@ void runInteractive(ClassifierUK& classifier) {
             std::cout << QJsonDocument(results).toJson(QJsonDocument::Compact).toStdString() << "\n";
         }
     } while(input != "quit");
+}
+
+// --stdin: a whole line is a path, so a path may hold spaces ("Tyn y Cwm"),
+// which -i's `std::cin >> input` splits. Lines are UTF-8, whatever the
+// system code page, so non-ASCII paths arrive intact on Windows too. Every
+// answer is one line and is flushed: the program on the other end of the
+// pipe waits for it before sending the next path.
+void runStdin(ClassifierUK& classifier, bool saveSpectrograms) {
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();    // a Windows line end, if the pipe kept it
+        if (line.empty())
+            continue;
+        QString filepath = QString::fromUtf8(line.c_str(), int(line.size()));
+        if (!QFileInfo(filepath).isFile()) {
+            QJsonObject err;
+            err.insert("filepath", filepath);
+            err.insert("error", "File not found");
+            std::cout << QJsonDocument(err).toJson(QJsonDocument::Compact).toStdString() << "\n";
+        } else {
+            processSingleFile(classifier, filepath, saveSpectrograms, nullptr);
+        }
+        std::cout << std::flush;
+    }
 }
 
 void processSingleFile(ClassifierUK& classifier, const QString& filepath, bool saveSpectrograms, QTextStream* csvOutput) {
