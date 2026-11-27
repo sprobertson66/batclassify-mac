@@ -18,7 +18,10 @@ TEMPLATE = app
 # show in a terminal.
 win32: CONFIG += console
 
-QMAKE_CXXFLAGS += -std=c++11
+# C++17, which Qt 6 requires. Not -std=c++11 in QMAKE_CXXFLAGS: on the Mac
+# Qt's own -std=gnu++1z came after it and won, but on Windows (MSYS2) ours
+# came last, and Qt's headers refused to compile.
+CONFIG += c++17
 QMAKE_CXXFLAGS += -Wno-error=implicit-function-declaration
 
 # AGL is gone from current macOS SDKs, so linking against it fails. It cannot
