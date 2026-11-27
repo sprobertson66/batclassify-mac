@@ -88,6 +88,27 @@ if [ $# -gt 0 ]; then
       echo "BatClassify failed on $wav (exit $?)." >&2; exit 1; }
     echo "classified $wav -> $out"
   done
+
+  # The same files through one BatClassify (--stdin, as Robat's Stage 2 runs
+  # it), one copy under a folder with spaces in its name, as "Tyn y Cwm"
+  # has. Paths go in as Windows paths: MSYS2 converts arguments, not stdin.
+  spaced="dist-windows/check/Tyn y Cwm"
+  mkdir -p "$spaced"
+  cp "$1" "$spaced/"
+  { for wav in "$@" "$spaced/$(basename "$1")"; do cygpath -w "$wav"; done; } |
+    PATH="/c/Windows/System32:/c/Windows" "$dist/BatClassify.exe" --stdin \
+      > dist-windows/check/stdin.txt || {
+      echo "BatClassify --stdin failed (exit $?)." >&2; exit 1; }
+  species() { grep -o '"species":{[^}]*}' "$@"; }
+  for wav in "$@" "$1"; do
+    species "dist-windows/check/$(basename "$wav").json"
+  done > dist-windows/check/one-at-a-time.txt
+  if ! cmp -s <(species dist-windows/check/stdin.txt) dist-windows/check/one-at-a-time.txt; then
+    echo "BatClassify --stdin answered differently from one file at a time:" >&2
+    diff <(species dist-windows/check/stdin.txt) dist-windows/check/one-at-a-time.txt >&2 || true
+    exit 1
+  fi
+  echo "--stdin: the same $(( $# + 1 )) answers, the one under \"Tyn y Cwm\" included"
 fi
 echo
 echo "Done. Copy dist-windows back to the Mac."
